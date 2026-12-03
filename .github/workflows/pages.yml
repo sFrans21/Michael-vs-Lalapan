@@ -33,7 +33,13 @@ jobs:
           javac --release 8 -nowarn -d bin $(find src -name '*.java')
           jar cfm site/game.jar MANIFEST.MF -C bin .
           cp web/index.html site/
-          zip -0 -qr site/assets.zip ImagePvZ  # stored: PNGs don't compress, and inflating in the browser JVM is slow
+          # Lossy-compress a copy of the PNGs (~20 MB -> much smaller download); repo images stay untouched.
+          # --output keeps each exact filename (some are .PNG); a file pngquant can't shrink keeps its original.
+          sudo apt-get update -qq && sudo apt-get install -y -qq pngquant
+          cp -r ImagePvZ "$RUNNER_TEMP/"
+          find "$RUNNER_TEMP/ImagePvZ" -iname '*.png' -exec sh -c 'for f; do pngquant --force --skip-if-larger --quality 70-95 --output "$f" -- "$f" || true; done' _ {} +
+          du -sh ImagePvZ "$RUNNER_TEMP/ImagePvZ"
+          (cd "$RUNNER_TEMP" && zip -0 -qr "$GITHUB_WORKSPACE/site/assets.zip" ImagePvZ)  # stored: inflating in the browser JVM is slow
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
