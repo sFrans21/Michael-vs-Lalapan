@@ -57,7 +57,12 @@ public class GameDrawingPanel extends JPanel {
                             y += (int) (0.2 * cellHeight);
 
                         }
-                        g.drawImage(image, x, y, (int) (cellWidth * 0.7), (int) (cellHeight * 0.7), null);
+                        // Idle "breathing": stretch up and narrow slightly around the plant's base, each tile out of phase.
+                        double breath = Math.sin(System.currentTimeMillis() / 400.0 + row * 1.3 + col * 0.7);
+                        int w = (int) (cellWidth * 0.7 * (1 - 0.03 * breath));
+                        int h = (int) (cellHeight * 0.7 * (1 + 0.05 * breath));
+                        int baseX = x + (int) (cellWidth * 0.35), baseY = y + (int) (cellHeight * 0.7);
+                        g.drawImage(image, baseX - w / 2, baseY - h, w, h, null);
 
                         // if (plant.getRange() == -1) {
                         // Iterator<Bullet> bulletIterator = plant.getBullets().iterator();

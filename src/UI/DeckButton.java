@@ -6,6 +6,7 @@ import java.awt.*;
 public class DeckButton extends JButton {
 
     public boolean isCooldown = false;
+    public boolean isUnaffordable = false;
 
     public DeckButton(Icon icon) {
         super(icon);
@@ -19,6 +20,10 @@ public class DeckButton extends JButton {
             g.fillRect(0, 0, getWidth(), getHeight());
         } else {
             g.setColor(new Color(0, 0, 0, 0));
+            g.fillRect(0, 0, getWidth(), getHeight());
+        }
+        if (isUnaffordable) {
+            g.setColor(new Color(220, 0, 0, 90));
             g.fillRect(0, 0, getWidth(), getHeight());
         }
     }

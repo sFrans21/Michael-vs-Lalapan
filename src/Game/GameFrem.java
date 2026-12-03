@@ -391,7 +391,10 @@ public class GameFrem extends JFrame {
                     }
                     if (selectedPlant != null) {
                         boolean isOnCooldown = deckPanel.getDeckTanaman().isOnCooldown(indexSelectedPlant);
-                        if (!isOnCooldown) {
+                        int cost = deckPanel.getDeckTanaman().getArrayDeck().get(indexSelectedPlant).cost;
+                        if (!isOnCooldown && gameManager.sun.getTotalSun() < cost) {
+                            showToast("Sun tidak cukup! Butuh " + cost + " sun");
+                        } else if (!isOnCooldown) {
                             System.out.println(String.format("Planting at row %d col %d", row, col));
                             Plant plant = plantFactory.CreatePlant(selectedPlant, new Point(col, row));
                             boolean success = gameManager.addPlant(plant, row, col);
@@ -449,6 +452,49 @@ public class GameFrem extends JFrame {
         }
     }
 
+    // Short message over the board that slides in, fades in, holds, then fades out (~2.5s).
+    private JComponent toast;
+
+    private void showToast(String message) {
+        if (toast != null) layeredPane.remove(toast);
+        long start = System.currentTimeMillis();
+        int life = 2500;
+        JComponent t = new JComponent() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                long age = System.currentTimeMillis() - start;
+                float alpha = (float) Math.max(0, Math.min(1, Math.min(age / 200.0, (life - age) / 400.0)));
+                int lift = (int) (12 * (1 - Math.min(1, age / 200.0)));
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+                g2.setColor(new Color(90, 20, 10, 225));
+                g2.fillRoundRect(0, lift, getWidth(), getHeight() - 12, 26, 26);
+                g2.setFont(new Font("SansSerif", Font.BOLD, 22));
+                FontMetrics fm = g2.getFontMetrics();
+                g2.setColor(Color.WHITE);
+                g2.drawString(message, (getWidth() - fm.stringWidth(message)) / 2,
+                        lift + (getHeight() - 12 + fm.getAscent() - fm.getDescent()) / 2);
+                g2.dispose();
+            }
+        };
+        t.setBounds((screenWidth - 440) / 2, 95, 440, 62);
+        layeredPane.add(t, Integer.valueOf(6));
+        toast = t;
+        Timer anim = new Timer(33, null);
+        anim.addActionListener(e -> {
+            if (System.currentTimeMillis() - start < life) {
+                t.repaint();
+                return;
+            }
+            anim.stop();
+            layeredPane.remove(t);
+            if (toast == t) toast = null;
+            layeredPane.repaint(t.getBounds());
+        });
+        anim.start();
+    }
+
     public void updateGameDeckCooldown() {
         for (int i = 0; i < deckButtons.length; i++) {
             if (deckPanel.getDeckTanaman().cooldownList[i] > 0) {
@@ -456,6 +502,8 @@ public class GameFrem extends JFrame {
             } else {
                 deckButtons[i].isCooldown = false;
             }
+            List<Plant> deck = deckPanel.getDeckTanaman().getArrayDeck();
+            deckButtons[i].isUnaffordable = i < deck.size() && gameManager.sun.getTotalSun() < deck.get(i).cost;
             deckButtons[i].repaint();
         }
     }

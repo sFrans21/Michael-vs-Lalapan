@@ -323,9 +323,20 @@ public class GameManager {
         for (Object entity : entities) {
             if (entity instanceof Plant) {
                 Plant plant = (Plant) entity;
+                // Lane shooters (range -1) hold fire until a zombie is in their row, at or ahead of them.
+                if (plant.getRange() == -1 && !zombieAhead(i, j)) continue;
                 plant.attack(gameMap);
             }
         }
+    }
+
+    private boolean zombieAhead(int row, int col) {
+        for (int c = col; c < gameMap.getColumn(); c++) {
+            for (Object entity : gameMap.getEntities(row, c)) {
+                if (entity instanceof Zombie) return true;
+            }
+        }
+        return false;
     }
 
     // Win and Lose Manager
