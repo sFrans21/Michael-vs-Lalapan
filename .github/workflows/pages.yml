@@ -32,8 +32,8 @@ jobs:
           mkdir -p bin site
           javac --release 8 -nowarn -d bin $(find src -name '*.java')
           jar cfm site/game.jar MANIFEST.MF -C bin .
-          cp -r ImagePvZ web/index.html site/
-          (cd site && find ImagePvZ -type f > files.txt)
+          cp web/index.html site/
+          zip -0 -qr site/assets.zip ImagePvZ  # stored: PNGs don't compress, and inflating in the browser JVM is slow
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

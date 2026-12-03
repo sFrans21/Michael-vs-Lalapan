@@ -15,28 +15,23 @@
   <div id="game"></div>
   <p id="status">Loading Java runtime (first visit can take ~30 seconds)...</p>
   <script>
+    // Runtime pieces the game needs up to the menu, fetched in parallel at startup.
+    // shortcut: captured with cjGetRuntimeResources() for CheerpJ 4.2; recapture if the loader version changes.
+    const preloadResources = {"/lt/8/jre/lib/rt.jar":[0,131072,9699328,9830400,9961472,11010048,11403264,11534336,11665408,12189696,12320768,12451840,14548992,14680064,15204352,15335424,15466496,15597568,15990784,16121856,16252928,16384000,16777216,16908288,17039360,17563648,17694720,17825792,18219008,18612224,18743296,18874368,19005440,19136512,19529728,19660800,20185088,20316160,20840448,21233664,21364736,21757952,21889024,26869760],"/lt/etc/users":[0,131072],"/lt/etc/localtime":[],"/lt/8/jre/lib/cheerpj-awt.jar":[0,131072],"/lt/8/lib/ext/meta-index":[0,131072],"/lt/8/lib/ext":[],"/lt/8/lib/ext/index.list":[],"/lt/8/lib/ext/localedata.jar":[],"/lt/8/jre/lib/jsse.jar":[0,131072,786432,917504],"/lt/8/jre/lib/jce.jar":[0,131072],"/lt/8/jre/lib/charsets.jar":[0,131072,1703936,1835008],"/lt/8/jre/lib/resources.jar":[0,131072,917504,1179648],"/lt/8/jre/lib/javaws.jar":[0,131072,1441792,1703936],"/lt/8/lib/ext/sunec.jar":[],"/lt/8/lib/ext/sunjce_provider.jar":[],"/lt/8/lib/ext/zipfs.jar":[],"/lt/8/jre/lib/meta-index":[0,131072],"/lt/8/jre/lib":[],"/lt/8/lib/accessibility.properties":[],"/lt/8/lib/fonts/LucidaSansRegular.ttf":[],"/lt/8/lib/swing.properties":[],"/lt/8/lib/fonts/badfonts.txt":[],"/lt/8/lib/fonts":[],"/lt/etc/hosts":[],"/lt/etc/resolv.conf":[0,131072],"/lt/8/lib/security/java.security":[0,131072],"/lt/fc/fonts/fonts.conf":[0,131072],"/lt/fc/ttf":[],"/lt/fc/cache/e21edda6a7db77f35ca341e0c3cb2a22-le32d8.cache-7":[0,131072],"/lt/etc/timezone":[],"/lt/8/lib/tzdb.dat":[0,131072],"/lt/8/lib/fonts/fallback":[],"/lt/fc/ttf/LiberationSans-Bold.ttf":[0,131072,262144,393216]};
     (async () => {
       const status = document.getElementById("status");
       // CheerpJ serves this site under /app/ (this page may sit in a subpath on GitHub Pages).
       const dir = "/app" + location.pathname.replace(/[^/]*$/, "");
-      await cheerpjInit({ version: 8 });
+      // All images come as one zip, downloaded by the browser while the runtime starts
+      // (CheerpJ reading them file by file was the slow part). Game.WebLauncher unpacks it.
+      const [assets] = await Promise.all([
+        fetch("assets.zip").then(r => r.arrayBuffer()),
+        cheerpjInit({ version: 8, preloadResources }),
+      ]);
+      cheerpOSAddStringFile("/str/assets.zip", new Uint8Array(assets));
       cheerpjCreateDisplay(-1, -1, document.getElementById("game"));
-
-      // The game opens images by relative path ("ImagePvZ/..."), which CheerpJ resolves under /files/,
-      // so copy every listed asset from the server into /files/ before starting.
-      const files = (await (await fetch("files.txt")).text()).split("\n").filter(Boolean);
-      const lib = await cheerpjRunLibrary("");
-      const Files = await lib.java.nio.file.Files;
-      const Paths = await lib.java.nio.file.Paths;
-      const replace = await (await lib.java.nio.file.StandardCopyOption).REPLACE_EXISTING;
-      for (let i = 0; i < files.length; i++) {
-        status.textContent = `Loading images ${i + 1}/${files.length}...`;
-        const dst = await Paths.get("/files/" + files[i], []);
-        await Files.createDirectories(await dst.getParent(), []);
-        await Files.copy(await Paths.get(dir + files[i], []), dst, [replace]);
-      }
       status.textContent = "";
-      await cheerpjRunJar(dir + "game.jar");
+      await cheerpjRunMain("Game.WebLauncher", dir + "game.jar");
     })().catch(e => { document.getElementById("status").textContent = "Failed to start: " + e; console.error(e); });
   </script>
 </body>
