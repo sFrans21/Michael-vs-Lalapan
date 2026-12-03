@@ -28,7 +28,11 @@ public class GameDrawingPanel extends JPanel {
         GameMap<Object> gameMap = gameManager.getGameMap();
         int cellWidth = getWidth() / gameMap.getColumn();
         int cellHeight = getHeight() / gameMap.getRow();
+        // Bullets hop one tile per tick; draw them part-way to the next tile so they glide.
+        double tickProgress = Math.min(1.0, (System.currentTimeMillis() - gameManager.lastTickAt) / (double) GameManager.TICK_MS);
 
+        // Same lock as updateGameTick, so a frame never reads the map while a tick is changing it.
+        synchronized (gameManager) {
         for (int row = 0; row < gameMap.getRow(); row++) {
             for (int col = 0; col < gameMap.getColumn(); col++) {
                 List<Object> entities = gameMap.getEntities(row, col);
@@ -83,12 +87,13 @@ public class GameDrawingPanel extends JPanel {
                     } else if (entity instanceof Bullet) {
                         Bullet bullet = (Bullet) entity;
                         Image image = bullet.slow ? bullet.getsnowPath() : bullet.getPeaPath();
-                        int x = (int) (col * cellWidth + 0.5 * cellWidth);
+                        int x = (int) ((col + 0.5 + tickProgress) * cellWidth);
                         int y = (int) (row * cellHeight + 0.5 * cellHeight);
                         g.drawImage(image, x, y, (int) (cellWidth * 0.3), (int) (cellHeight * 0.3), null);
                     }
                 }
             }
+        }
         }
 
     }

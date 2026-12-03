@@ -159,6 +159,8 @@ public class GameFrem extends JFrame {
             }
         });
         timer.start();
+        // Repaint only the board at ~30 fps so bullets glide; the heavier updateRender stays at 200 ms.
+        new Timer(33, e -> drawingPanel.repaint()).start();
         stopgame = false;
     }
 

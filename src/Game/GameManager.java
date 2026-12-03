@@ -28,6 +28,9 @@ public class GameManager {
 
     // Time Manager
     public Thread timerThread;
+    public static final int TICK_MS = 1000;
+    // When the last tick finished; lets the renderer slide bullets between tiles.
+    public volatile long lastTickAt = System.currentTimeMillis();
     private final EventChannel channel = EventChannel.getInstance();
 
     public void startTimer() {
@@ -39,7 +42,7 @@ public class GameManager {
                     gameTick += 1;
                     gameTick = gameTick % 200;
                     updateGameTick(gameTick);
-                    Thread.sleep(1000);
+                    Thread.sleep(TICK_MS);
                 }
             } catch (InterruptedException e) {
                 System.out.println("Game loop is interrupted!");
@@ -66,6 +69,7 @@ public class GameManager {
         // Publish update
         System.out.printf("- TIME : %d%n", gameTick);
         channel.publishUpdate(gameTick);
+        lastTickAt = System.currentTimeMillis();
         // Mekanisme flag
         if (gameTick == 140) {
             flag = true;
