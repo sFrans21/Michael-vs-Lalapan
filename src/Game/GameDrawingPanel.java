@@ -28,7 +28,7 @@ public class GameDrawingPanel extends JPanel {
         GameMap<Object> gameMap = gameManager.getGameMap();
         int cellWidth = getWidth() / gameMap.getColumn();
         int cellHeight = getHeight() / gameMap.getRow();
-        // Bullets hop one tile per tick; draw them part-way to the next tile so they glide.
+        // Bullets and zombies hop whole tiles on ticks; draw them part-way to the next tile so they glide.
         double tickProgress = Math.min(1.0, (System.currentTimeMillis() - gameManager.lastTickAt) / (double) GameManager.TICK_MS);
 
         // Same lock as updateGameTick, so a frame never reads the map while a tick is changing it.
@@ -41,7 +41,7 @@ public class GameDrawingPanel extends JPanel {
                         Zombie zombie = (Zombie) entity;
                         ImageIcon imageIcon = getZombieImage(zombie);
                         Image image = imageIcon.getImage();
-                        int x = (int) (col * cellWidth);
+                        int x = (int) ((col - zombie.walkProgress(tickProgress)) * cellWidth);
                         int y = (int) (row * cellHeight);
                         g.drawImage(image, x, y, cellWidth, cellHeight, null);
                         if (zombie.isDead()) {

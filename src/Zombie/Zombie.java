@@ -80,6 +80,13 @@ public class Zombie extends Character {
         slowUpdate -= 1;
     }
 
+    // How far (0..1) a walking zombie is toward its next tile, so the board can slide it instead of hopping.
+    // tickProgress is the fraction of the current game tick that has passed.
+    public double walkProgress(double tickProgress) {
+        if (!walk) return 0;
+        return Math.min(1.0, (doUpdate + tickProgress) / (10 + (slow ? 5 : 0)));
+    }
+
     public void getSlowed() {
         this.slow = true;
         this.slowUpdate = 3;
