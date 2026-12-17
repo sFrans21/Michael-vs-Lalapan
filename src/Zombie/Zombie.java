@@ -54,6 +54,18 @@ public class Zombie extends Character {
         reduceHealth(attack_damage);
     }
 
+    // isDead() is health <= 0 but Character only flags dead below 0, which left 0-HP zombies frozen on the board.
+    // Plants keep the old rule on purpose so their bite count (game balance) is unchanged.
+    @Override
+    public void reduceHealth(int damage) {
+        super.reduceHealth(damage);
+        if (health <= 0) dead = true;
+    }
+
+    public boolean isWalking() {
+        return walk;
+    }
+
     public void startWalk() {
         walk = true;
     }

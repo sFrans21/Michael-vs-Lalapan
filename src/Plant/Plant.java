@@ -23,6 +23,8 @@ public class Plant extends Character {
       public int x, y;
 
       private long lastShotTime;
+      public final long plantedAt = System.currentTimeMillis();
+      public volatile long shotAt;
       private List<Bullet> bullets;
       /* NOTES */
       // attack_speed = tanaman meyerang dalam x detik

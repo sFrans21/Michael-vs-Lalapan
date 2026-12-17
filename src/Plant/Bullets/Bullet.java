@@ -16,6 +16,7 @@ import Zombie.Zombie;
 public class Bullet extends Character {
 
     public boolean slow = false;
+    public boolean hit = false;
 
     public Bullet(Point position, int damage, boolean slow) {
         super("Bullet", 100, damage, 0);
@@ -53,6 +54,7 @@ public class Bullet extends Character {
             if (slow) {
                 ((Zombie) zombies.get(0)).getSlowed();
             }
+            hit = true;
             dead = true;
         }
     }

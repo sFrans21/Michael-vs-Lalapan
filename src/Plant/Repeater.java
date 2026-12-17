@@ -28,11 +28,13 @@ public class Repeater extends Plant {
             if (doShoot == 1) {
                   System.out.println("Shooting a repeater bullet from position: " + position);
                   gameMap.addEntity(new Bullet(new Point(position.x + 1, position.y), attack_damage, false), position.y, position.x + 1);
+                  shotAt = System.currentTimeMillis();
             }
             if (doShoot == 0) {
                   doShoot = cooldown;
                   System.out.println("Shooting a repeater bullet from position: " + position);
                   gameMap.addEntity(new Bullet(new Point(position.x + 1, position.y), attack_damage, false), position.y, position.x + 1);
+                  shotAt = System.currentTimeMillis();
             }
       }
 

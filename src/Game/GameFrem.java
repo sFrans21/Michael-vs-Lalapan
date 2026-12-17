@@ -160,7 +160,11 @@ public class GameFrem extends JFrame {
         });
         timer.start();
         // Repaint only the board at ~30 fps so bullets glide; the heavier updateRender stays at 200 ms.
-        new Timer(33, e -> drawingPanel.repaint()).start();
+        new Timer(33, e -> {
+            drawingPanel.preview = indexSelectedPlant == null ? null
+                    : deckPanel.getDeckTanaman().getArrayDeck().get(indexSelectedPlant);
+            drawingPanel.repaint();
+        }).start();
         stopgame = false;
     }
 
@@ -411,6 +415,19 @@ public class GameFrem extends JFrame {
                         }
                     }
                 });
+                // Track the tile under the mouse so the board can show a see-through preview of the picked plant.
+                button.addMouseListener(new java.awt.event.MouseAdapter() {
+                    @Override
+                    public void mouseEntered(java.awt.event.MouseEvent e) {
+                        drawingPanel.hoverRow = row;
+                        drawingPanel.hoverCol = col;
+                    }
+
+                    @Override
+                    public void mouseExited(java.awt.event.MouseEvent e) {
+                        if (drawingPanel.hoverRow == row && drawingPanel.hoverCol == col) drawingPanel.hoverRow = -1;
+                    }
+                });
                 mapPanel.add(button);
                 mapButtons[i][z] = button;
             }
@@ -504,6 +521,7 @@ public class GameFrem extends JFrame {
             }
             List<Plant> deck = deckPanel.getDeckTanaman().getArrayDeck();
             deckButtons[i].isUnaffordable = i < deck.size() && gameManager.sun.getTotalSun() < deck.get(i).cost;
+            deckButtons[i].cooldownLeft = i < deck.size() ? deckPanel.getDeckTanaman().cooldownList[i] / (float) deck.get(i).cooldown : 0;
             deckButtons[i].repaint();
         }
     }

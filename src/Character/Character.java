@@ -10,6 +10,8 @@ abstract public class Character implements Subscriber {
       public int attack_damage;
       public int attack_speed;
       public boolean dead;
+      // When it last took damage; the board uses it for knockback / bite shake.
+      public volatile long hitAt;
 
       public Point position;
 
@@ -55,6 +57,7 @@ abstract public class Character implements Subscriber {
 
       public void reduceHealth(int damage) {
             this.health -= damage;
+            this.hitAt = System.currentTimeMillis();
             if (this.health < 0) {
                   dead = true;
             }

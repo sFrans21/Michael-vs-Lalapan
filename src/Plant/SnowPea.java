@@ -32,6 +32,7 @@ public class SnowPea extends Plant {
                   doShoot = cooldown;
                   System.out.println("Shooting a bullet from position: " + position);
                   gameMap.addEntity(new Bullet(new Point(position.x + 1, position.y), attack_damage, true), position.y, position.x + 1);
+                  shotAt = System.currentTimeMillis();
             }
       }
 

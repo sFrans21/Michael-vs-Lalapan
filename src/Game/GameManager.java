@@ -130,6 +130,7 @@ public class GameManager {
                 if (!zombieCollided.isEmpty()) {
                     ((Zombie) zombieCollided.get(0)).getAttacked(bullet.attack_damage);
                     System.out.println("ZOMBIE SHOT!");
+                    bullet.hit = true;
                     bullet.dead = true;
                 }
             }
@@ -146,6 +147,23 @@ public class GameManager {
 
     public GameMap<Object> getGameMap() {
         return gameMap;
+    }
+
+    // Entities removed this moment, kept briefly so the board can play their death / splash animation.
+    // Guarded by this GameManager's lock (written in updateGameTick, read while painting).
+    public final List<Ghost> ghosts = new ArrayList<>();
+
+    public static class Ghost {
+        public final Character entity;
+        public final int row;
+        public final double col;
+        public final long at = System.currentTimeMillis();
+
+        Ghost(Character entity, int row, double col) {
+            this.entity = entity;
+            this.row = row;
+            this.col = col;
+        }
     }
 
     private void spawnZombie(int gameTick) {
@@ -220,9 +238,9 @@ public class GameManager {
                 handleAttackPlant(entities, i, j);
                 for (int k = 0; k < entities.size(); k += 1) {
                     Object entity = entities.get(k);
-                    if (entity instanceof Character) {
-                        Character character = (Character) entity;
-                        removeIfDead(character, i, j, k);
+                    if (entity instanceof Character && removeIfDead((Character) entity, i, j, k)) {
+                        k -= 1; // the list shifted left; don't skip the entity that moved into slot k
+                        continue;
                     }
                     if (entity instanceof Zombie) {
                         // System.out.println(String.format("%d = %d? %d = %d?", ((Zombie)
@@ -242,11 +260,17 @@ public class GameManager {
         }
     }
 
-    private void removeIfDead(Character character, int i, int j, int k) {
+    private boolean removeIfDead(Character character, int i, int j, int k) {
         if (character.dead) {
+            if (character instanceof Zombie || character instanceof Plant || (character instanceof Bullet && ((Bullet) character).hit)) {
+                double col = character instanceof Zombie ? j - ((Zombie) character).walkProgress(0) : j;
+                ghosts.add(new Ghost(character, i, col));
+            }
             System.out.println(String.format("DEAD, remove from %d, %d", j, i));
             gameMap.removeEntity(i, j, k);
+            return true;
         }
+        return false;
     }
 
     private void moveIfChange(Character character, int i, int j, int k) {
